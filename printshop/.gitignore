@@ -1,0 +1,6 @@
+@"
+__pycache__/
+*.pyc
+.venv/
+.printshop_ai.json
+"@ | Out-File -Encoding utf8 .gitignore
