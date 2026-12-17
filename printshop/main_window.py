@@ -24,6 +24,7 @@ from printshop.features.signature import SignatureMixin, load_copy_libs, load_si
 from printshop.utils import flat_button, normalize, open_file
 from printshop.features import signature
 from printshop.features.ai_assistant import AIAssistantMixin
+from printshop.features.clipboard_copy import ClipboardMixin
 from printshop.features.passport_photos import (
     PP_MARGINS, PassportMixin, passport_preview_page, write_passport_pdf,
 )
@@ -39,7 +40,7 @@ def main():
     App().mainloop()
 
 
-class App(AIAssistantMixin, PassportMixin, IdCardMixin, ImagesToPdfMixin, PageToolsMixin, RotatePdfMixin, RemovePagesMixin, MergePdfMixin, EditPdfMixin, PdfCleanupMixin, SignatureMixin, DragReorderMixin, BaseTk):
+class App(ClipboardMixin, AIAssistantMixin, PassportMixin, IdCardMixin, ImagesToPdfMixin, PageToolsMixin, RotatePdfMixin, RemovePagesMixin, MergePdfMixin, EditPdfMixin, PdfCleanupMixin, SignatureMixin, DragReorderMixin, BaseTk):
     def __init__(self):
         super().__init__()
         self.title("ID Card Printer")
@@ -425,6 +426,7 @@ class App(AIAssistantMixin, PassportMixin, IdCardMixin, ImagesToPdfMixin, PageTo
         self.pv.bind("<Motion>", self.ed_hover)
         self.pv.bind("<ButtonPress-3>", lambda e: self.mode == "edit" and self.pv.scan_mark(e.x, e.y))
         self.pv.bind("<B3-Motion>", lambda e: self.mode == "edit" and self.pv.scan_dragto(e.x, e.y, gain=1))
+        self.build_preview_menu()          # after the bindings above, so it adds to them
         self.bind_all("<Control-z>", lambda e: self.mode == "edit" and self.ed_undo())
 
         nav = tk.Frame(right, bg=PANEL)
@@ -993,6 +995,7 @@ class App(AIAssistantMixin, PassportMixin, IdCardMixin, ImagesToPdfMixin, PageTo
             self.draw_preview(pg, "Each image becomes one PDF page")
 
     def draw_preview(self, pg, placeholder):
+        self.pv_source = pg                      # kept so the right-click menu can copy it
         cw, ch = max(self.pv.winfo_width(), 50), max(self.pv.winfo_height(), 50)
         pad = 18
         f = min((cw - 2 * pad) / pg.width, (ch - 2 * pad) / pg.height)
